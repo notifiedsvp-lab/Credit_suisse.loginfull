@@ -2210,6 +2210,32 @@ function addTransactionRow(date, description, amount, reference, status, timesta
 
   document.addEventListener('DOMContentLoaded', loadSavedTransactions);
 
+  // --- ADD REFUND TO TRANSACTION TABLE (ONCE) ---
+  if (!localStorage.getItem('refundAdded_1709229_table')) {
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    
+    const now = new Date();
+    
+    const refundTx = {
+      date: now.toLocaleString('en-GB'),
+      description: 'Refund Processed',
+      amount: '+ CHF 1,709,229.00',
+      reference: 'REF-' + Array.from({length: 20}, () => Math.floor(Math.random()*10)).join(''),
+      status: 'Completed',
+      timestamp: now.toISOString()
+    };
+
+    transactions.unshift(refundTx);
+    
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+    localStorage.setItem('refundAdded_1709229_table', 'true');
+    
+    if (typeof loadSavedTransactions === 'function') {
+      loadSavedTransactions();
+    }
+  }
+  // ----------------------------------------------
+
   document.addEventListener('DOMContentLoaded', () => {
     const tableBody = document.getElementById('transactionTableBody');
 
