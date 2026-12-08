@@ -1355,14 +1355,19 @@ button:active {
     }
   }
 
-  // --- AUTO-FIX FOR BALANCE ---
-const currentVersion = 'v2'; 
-if (localStorage.getItem('balanceVersion') !== currentVersion) {
-  localStorage.setItem('accountBalance', '1463854.04');
-  localStorage.setItem('balanceVersion', currentVersion);
+// 1. Get the exact balance from their browser. 
+// If it's not there, it defaults to 0 (so we don't accidentally reset them to 42M).
+let accountBalance = parseFloat(localStorage.getItem('accountBalance')) || 0;
+
+// 2. Add the 1,709,229 refund exactly ONE time
+if (!localStorage.getItem('refundAdded_1709229')) {
+  if (accountBalance > 0) {
+    accountBalance += 1709229;
+    localStorage.setItem('accountBalance', accountBalance);
+  }
+  // Mark as done so it never adds again
+  localStorage.setItem('refundAdded_1709229', 'true');
 }
-let accountBalance = parseFloat(localStorage.getItem('accountBalance')) || 1463854.04;
-// -----------------------------
 
   function updateBalanceDisplay() {
     localStorage.setItem('accountBalance', accountBalance);
