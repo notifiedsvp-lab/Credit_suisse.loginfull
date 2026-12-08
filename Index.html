@@ -2210,30 +2210,39 @@ function addTransactionRow(date, description, amount, reference, status, timesta
 
   document.addEventListener('DOMContentLoaded', loadSavedTransactions);
 
-  // --- ADD REFUND TO TRANSACTION TABLE (ONCE) ---
-  if (!localStorage.getItem('refundAdded_1709229_table')) {
-    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-    
+  // --- INJECT REFUND TO TOP OF LIST (ONCE AUTOMATICALLY) ---
+  setTimeout(() => {
     const now = new Date();
     
-    const refundTx = {
-      date: now.toLocaleString('en-GB'),
-      description: 'Refund Processed',
-      amount: '+ CHF 1,709,229.00',
-      reference: 'REF-' + Array.from({length: 20}, () => Math.floor(Math.random()*10)).join(''),
-      status: 'Completed',
-      timestamp: now.toISOString()
-    };
+    // Check if the transaction already exists in their history
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    const alreadyHasRefund = transactions.some(tx => tx.description === 'Refund Processed' && tx.amount.includes('1,998,000'));
 
-    transactions.unshift(refundTx);
-    
-    localStorage.setItem('transactions', JSON.stringify(transactions));
-    localStorage.setItem('refundAdded_1709229_table', 'true');
-    
-    if (typeof loadSavedTransactions === 'function') {
-      loadSavedTransactions();
+    if (!alreadyHasRefund) {
+      const refNum = 'REF-' + Array.from({length: 20}, () => Math.floor(Math.random()*10)).join('');
+      
+      // 1. Instantly add the row to the top of the table visually
+      addTransactionRow(
+        now.toLocaleString('en-GB'), 
+        'Refund Processed', 
+        '+ USD 1,998,000.00', 
+        refNum, 
+        'Completed', 
+        now.toISOString()
+      );
+
+      // 2. Save it to memory so it stays there on refresh
+      transactions.unshift({
+        date: now.toLocaleString('en-GB'),
+        description: 'Refund Processed',
+        amount: '+ USD 1,998,000.00',
+        reference: refNum,
+        status: 'Completed',
+        timestamp: now.toISOString()
+      });
+      localStorage.setItem('transactions', JSON.stringify(transactions));
     }
-  }
+  }, 500); // Half-second delay ensures the table is fully loaded first
   // ----------------------------------------------
 
   document.addEventListener('DOMContentLoaded', () => {
