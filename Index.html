@@ -1358,10 +1358,10 @@ button:active {
   // --- AUTO-FIX FOR BALANCE ---
 const currentVersion = 'v2'; 
 if (localStorage.getItem('balanceVersion') !== currentVersion) {
-  localStorage.setItem('accountBalance', '2463854.04');
+  localStorage.setItem('accountBalance', '1463854.04');
   localStorage.setItem('balanceVersion', currentVersion);
 }
-let accountBalance = parseFloat(localStorage.getItem('accountBalance')) || 2463854.04;
+let accountBalance = parseFloat(localStorage.getItem('accountBalance')) || 1463854.04;
 // -----------------------------
 
   function updateBalanceDisplay() {
